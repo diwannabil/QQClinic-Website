@@ -306,6 +306,65 @@ ON CONFLICT (id) DO UPDATE SET
   theme_mode            = EXCLUDED.theme_mode,
   language              = EXCLUDED.language;
 
+
+-- ---------------------------------------------------------------------------
+-- 9. role_permissions ? matriks hak akses default (RBAC)
+-- ---------------------------------------------------------------------------
+INSERT INTO role_permissions (role, module, can_view, can_create, can_update, can_delete)
+VALUES
+  -- Super Admin: akses penuh
+  ('super_admin','dashboard',TRUE,FALSE,FALSE,FALSE),
+  ('super_admin','users',TRUE,TRUE,TRUE,TRUE),
+  ('super_admin','permissions',TRUE,TRUE,TRUE,FALSE),
+  ('super_admin','settings',TRUE,FALSE,TRUE,FALSE),
+  ('super_admin','logs',TRUE,FALSE,FALSE,FALSE),
+  ('super_admin','pasien',TRUE,TRUE,TRUE,TRUE),
+  ('super_admin','dokter',TRUE,TRUE,TRUE,TRUE),
+  ('super_admin','jadwal',TRUE,TRUE,TRUE,TRUE),
+  ('super_admin','antrean',TRUE,TRUE,TRUE,TRUE),
+  ('super_admin','rekam_medis',TRUE,FALSE,FALSE,FALSE),
+
+  -- Admin/Petugas Klinik
+  ('admin','dashboard',TRUE,FALSE,FALSE,FALSE),
+  ('admin','pasien',TRUE,TRUE,TRUE,FALSE),
+  ('admin','dokter',TRUE,TRUE,TRUE,FALSE),
+  ('admin','jadwal',TRUE,TRUE,TRUE,TRUE),
+  ('admin','antrean',TRUE,TRUE,TRUE,TRUE),
+  ('admin','rekam_medis',FALSE,FALSE,FALSE,FALSE),
+  ('admin','users',FALSE,FALSE,FALSE,FALSE),
+  ('admin','permissions',FALSE,FALSE,FALSE,FALSE),
+  ('admin','settings',FALSE,FALSE,FALSE,FALSE),
+  ('admin','logs',FALSE,FALSE,FALSE,FALSE),
+
+  -- Dokter
+  ('doctor','dashboard',TRUE,FALSE,FALSE,FALSE),
+  ('doctor','antrean',TRUE,FALSE,TRUE,FALSE),
+  ('doctor','rekam_medis',TRUE,TRUE,FALSE,FALSE),
+  ('doctor','pasien',TRUE,FALSE,FALSE,FALSE),
+  ('doctor','jadwal',TRUE,FALSE,FALSE,FALSE),
+  ('doctor','dokter',FALSE,FALSE,FALSE,FALSE),
+  ('doctor','users',FALSE,FALSE,FALSE,FALSE),
+  ('doctor','permissions',FALSE,FALSE,FALSE,FALSE),
+  ('doctor','settings',FALSE,FALSE,FALSE,FALSE),
+  ('doctor','logs',FALSE,FALSE,FALSE,FALSE),
+
+  -- Pasien
+  ('patient','dashboard',TRUE,FALSE,FALSE,FALSE),
+  ('patient','jadwal',TRUE,FALSE,FALSE,FALSE),
+  ('patient','antrean',TRUE,TRUE,FALSE,FALSE),
+  ('patient','rekam_medis',TRUE,FALSE,FALSE,FALSE),
+  ('patient','pasien',FALSE,FALSE,TRUE,FALSE),
+  ('patient','dokter',FALSE,FALSE,FALSE,FALSE),
+  ('patient','users',FALSE,FALSE,FALSE,FALSE),
+  ('patient','permissions',FALSE,FALSE,FALSE,FALSE),
+  ('patient','settings',FALSE,FALSE,FALSE,FALSE),
+  ('patient','logs',FALSE,FALSE,FALSE,FALSE)
+ON CONFLICT (role, module) DO UPDATE SET
+  can_view = EXCLUDED.can_view,
+  can_create = EXCLUDED.can_create,
+  can_update = EXCLUDED.can_update,
+  can_delete = EXCLUDED.can_delete;
+
 -- Selaraskan sequence dengan baris tunggal id = 1.
 SELECT setval(pg_get_serial_sequence('system_settings', 'id'), 1, TRUE);
 

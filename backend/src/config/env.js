@@ -1,6 +1,6 @@
 import dotenv from "dotenv";
 
-// Memuat variabel lingkungan dari berkas .env (tidak di-commit — lihat .gitignore).
+// Memuat variabel lingkungan dari berkas .env (tidak di-commit ? lihat .gitignore).
 dotenv.config({ quiet: true });
 
 const parseOrigins = (value) =>
@@ -37,10 +37,18 @@ export const env = Object.freeze({
   ),
   serviceName: "qqclinic-backend",
 
-  // Koneksi PostgreSQL (Supabase) — Subbab 6.2 & 8.3.
+  // Koneksi PostgreSQL (Supabase) ? Subbab 6.2 & 8.3.
   databaseUrl,
   dbSsl: parseBoolean(process.env.DB_SSL, databaseUrl !== "" && !isLocalDatabase),
   dbPoolMax: Number.parseInt(process.env.DB_POOL_MAX ?? "10", 10),
+
+  // Auth (Subbab 6.4 & 7.2)
+  jwtSecret: process.env.JWT_SECRET ?? "qqclinic-dev-secret-ganti-di-production-2026",
+  jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? "1d",
+
+  // Supabase public config (opsional, untuk kebutuhan integrasi client-side)
+  supabaseUrl: process.env.SUPABASE_URL ?? "",
+  supabasePublishableKey: process.env.SUPABASE_PUBLISHABLE_KEY ?? "",
 });
 
 export const isProduction = env.nodeEnv === "production";

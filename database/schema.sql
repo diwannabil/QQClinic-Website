@@ -22,6 +22,7 @@ DROP TABLE IF EXISTS queues CASCADE;
 DROP TABLE IF EXISTS doctor_schedules CASCADE;
 DROP TABLE IF EXISTS doctors CASCADE;
 DROP TABLE IF EXISTS patients CASCADE;
+DROP TABLE IF EXISTS role_permissions CASCADE;
 DROP TABLE IF EXISTS system_settings CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
 
@@ -229,6 +230,28 @@ COMMENT ON TABLE activity_logs IS
   'Riwayat aktivitas penting pengguna untuk audit & pemantauan Super Admin (Tabel 6.2)';
 
 -- ---------------------------------------------------------------------------
+-- 9. role_permissions ? matriks hak akses per peran (Subbab 5.2.6 / Tabel 6.7)
+-- ---------------------------------------------------------------------------
+CREATE TABLE role_permissions (
+  id         SERIAL PRIMARY KEY,
+  role       user_role NOT NULL,
+  module     VARCHAR(60) NOT NULL,   -- contoh: dashboard, antrean, jadwal, pasien, rekam_medis, users, permissions, settings, logs
+  can_view   BOOLEAN NOT NULL DEFAULT FALSE,
+  can_create BOOLEAN NOT NULL DEFAULT FALSE,
+  can_update BOOLEAN NOT NULL DEFAULT FALSE,
+  can_delete BOOLEAN NOT NULL DEFAULT FALSE,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CONSTRAINT role_permissions_unique UNIQUE (role, module)
+);
+
+CREATE INDEX role_permissions_role_idx ON role_permissions (role);
+
+COMMENT ON TABLE role_permissions IS
+  'Matriks konfigurasi izin akses menu/aksi untuk setiap peran (Tabel 6.7)';
+
+-- (trigger role_permissions_set_updated_at dibuat setelah fungsi set_updated_at didefinisikan)
+
+-- ---------------------------------------------------------------------------
 -- 9. system_settings — konfigurasi operasional klinik (satu baris, id = 1)
 -- ---------------------------------------------------------------------------
 CREATE TABLE system_settings (
@@ -268,6 +291,11 @@ BEGIN
   RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER role_permissions_set_updated_at
+  BEFORE UPDATE ON role_permissions
+  FOR EACH ROW
+  EXECUTE FUNCTION set_updated_at();
 
 CREATE TRIGGER system_settings_set_updated_at
   BEFORE UPDATE ON system_settings

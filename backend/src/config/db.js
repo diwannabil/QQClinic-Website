@@ -8,8 +8,6 @@ const MISSING_URL_MESSAGE =
   "DATABASE_URL belum diatur. Salin backend/.env.example menjadi backend/.env " +
   "lalu isi connection string PostgreSQL/Supabase.";
 
-// Pool dibuat secara lazy agar server tetap dapat dijalankan (mis. untuk
-// /api/health) sebelum kredensial basis data tersedia.
 let pool = null;
 
 function createPool() {
@@ -17,15 +15,18 @@ function createPool() {
     throw new Error(MISSING_URL_MESSAGE);
   }
 
-  const instance = new Pool({
+  const config = {
     connectionString: env.databaseUrl,
     ssl: env.dbSsl ? { rejectUnauthorized: false } : false,
     max: env.dbPoolMax,
     idleTimeoutMillis: 30_000,
-    connectionTimeoutMillis: 5_000,
-  });
+    connectionTimeoutMillis: 10_000,
+  };
 
-  // Kesalahan pada koneksi idle tidak boleh menjatuhkan proses Node.
+  // Supabase transaction pooler (port 6543) works fine with pg Pool.
+  // Keep default settings; rejectUnauthorized false is required for Supabase TLS.
+  const instance = new Pool(config);
+
   instance.on("error", (error) => {
     console.error(
       "[qqclinic] Kesalahan koneksi PostgreSQL (idle client):",
@@ -43,20 +44,14 @@ export function getPool() {
   return pool;
 }
 
-/**
- * Menjalankan query menggunakan parameterized query ($1, $2, ...) untuk
- * mencegah SQL Injection (Subbab 7.2).
- */
 export function query(text, params) {
   return getPool().query(text, params);
 }
 
-/** Mengambil client dari pool untuk transaksi (BEGIN/COMMIT/ROLLBACK). */
 export function getClient() {
   return getPool().connect();
 }
 
-/** Memeriksa koneksi & mengembalikan informasi basis data aktif. */
 export async function checkDatabaseConnection() {
   const { rows } = await query(
     'SELECT current_database() AS database, current_user AS "user", version() AS version',
@@ -64,7 +59,6 @@ export async function checkDatabaseConnection() {
   return rows[0];
 }
 
-/** Menutup seluruh koneksi pool (dipakai saat graceful shutdown). */
 export async function closeDatabase() {
   if (!pool) return;
   await pool.end();
