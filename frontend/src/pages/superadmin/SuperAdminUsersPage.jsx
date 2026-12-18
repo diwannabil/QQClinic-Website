@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { api, formatDateTime, roleLabel } from "../../api/client.js";
 import { useToast } from "../../context/ToastContext.jsx";
 import { PageHeader, LoadingBlock, EmptyState, Modal, ConfirmDialog, Spinner } from "../../components/ui.jsx";
@@ -63,7 +63,7 @@ export default function SuperAdminUsersPage() {
 
   return (
     <div>
-      <PageHeader title="Manajemen Pengguna" description="Kelola akun pengguna, peran, dan status aktif." action={<button className="btn btn-primary" onClick={openCreate}>+ Tambah Pengguna</button>} />
+      <PageHeader kicker="Super Admin" title="Manajemen Pengguna" description="Kelola akun pengguna, peran, dan status aktif." action={<button className="btn btn-primary" onClick={openCreate}>+ Tambah Pengguna</button>} />
       <div className="card"><div className="card-body">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
           <input className="input-field sm:max-w-xs" placeholder="Cari nama/email..." value={q} onChange={(e) => setQ(e.target.value)} />
@@ -76,22 +76,27 @@ export default function SuperAdminUsersPage() {
           </select>
           <span className="text-sm text-ink-muted sm:ml-auto">{filtered.length} pengguna</span>
         </div>
-        {loading ? <LoadingBlock /> : filtered.length === 0 ? <EmptyState title="Pengguna tidak ditemukan" /> : (
+        {loading ? <LoadingBlock /> : filtered.length === 0 ? <EmptyState icon="user" title="Pengguna tidak ditemukan" description="Coba ubah kata kunci atau filter role." /> : (
           <div className="overflow-x-auto">
             <table className="table-base min-w-[960px]">
               <thead><tr><th>Nama</th><th>Email</th><th>Role</th><th>Status</th><th>Login Terakhir</th><th>Aksi</th></tr></thead>
               <tbody>{filtered.map((u) => (
                 <tr key={u.id}>
-                  <td className="font-medium text-ink">{u.name}</td>
-                  <td>{u.email}</td>
+                  <td>
+                    <div className="flex items-center gap-3">
+                      <div className="grid size-8 place-items-center rounded-full bg-brand-50 text-xs font-semibold text-brand-700 ring-1 ring-brand-100">{(u.name||"U").slice(0,1)}</div>
+                      <span className="font-medium text-ink">{u.name}</span>
+                    </div>
+                  </td>
+                  <td className="text-ink-muted">{u.email}</td>
                   <td>{roleLabel(u.role)}</td>
                   <td><span className={`badge ${u.is_active ? 'badge-done' : 'badge-skipped'}`}>{u.is_active ? 'Aktif' : 'Nonaktif'}</span></td>
                   <td className="text-xs text-ink-muted">{u.last_login_at ? formatDateTime(u.last_login_at) : '-'}</td>
                   <td>
                     <div className="flex flex-wrap gap-2">
-                      <button className="btn btn-secondary px-3 py-1.5 text-xs" onClick={() => openEdit(u)}>Edit</button>
-                      <button className="btn px-3 py-1.5 text-xs bg-amber-50 text-amber-700 hover:bg-amber-100" onClick={() => setConfirm({ type: 'toggle', user: u })}>{u.is_active ? 'Nonaktifkan' : 'Aktifkan'}</button>
-                      <button className="btn px-3 py-1.5 text-xs bg-red-50 text-red-700 hover:bg-red-100" onClick={() => setConfirm({ type: 'delete', user: u })}>Hapus</button>
+                      <button className="btn btn-secondary btn-sm" onClick={() => openEdit(u)}>Edit</button>
+                      <button className="btn btn-sm bg-amber-50 text-amber-700 hover:bg-amber-100 ring-1 ring-amber-200/60" onClick={() => setConfirm({ type: 'toggle', user: u })}>{u.is_active ? 'Nonaktifkan' : 'Aktifkan'}</button>
+                      <button className="btn btn-sm bg-red-50 text-red-700 hover:bg-red-100 ring-1 ring-red-200/60" onClick={() => setConfirm({ type: 'delete', user: u })}>Hapus</button>
                     </div>
                   </td>
                 </tr>
@@ -102,12 +107,13 @@ export default function SuperAdminUsersPage() {
       </div></div>
 
       <div className="mt-6 card"><div className="card-body">
-        <h2 className="text-base font-semibold">Log Aktivitas Terbaru</h2>
+        <h2 className="text-base font-semibold text-ink">Log Aktivitas Terbaru</h2>
+        <p className="text-sm text-ink-muted">Aktivitas terbaru dari pengguna sistem.</p>
         <div className="mt-4 overflow-x-auto">
           <table className="table-base min-w-[760px]">
             <thead><tr><th>Waktu</th><th>Pengguna</th><th>Modul</th><th>Aksi</th><th>Status</th></tr></thead>
-            <tbody>{logs.length === 0 ? <tr><td colSpan={5} className="py-6 text-center text-sm text-ink-muted">Belum ada log.</td></tr> : logs.map((l) => (
-              <tr key={l.id}><td className="text-xs text-ink-muted">{formatDateTime(l.created_at)}</td><td>{l.user_name || '-'}</td><td>{l.module}</td><td>{l.action}</td><td><span className={`badge ${l.status === 'success' ? 'badge-done' : 'bg-red-50 text-red-700'}`}>{l.status === 'success' ? 'Berhasil' : 'Gagal'}</span></td></tr>
+            <tbody>{logs.length === 0 ? <tr><td colSpan={5} className="py-8 text-center text-sm text-ink-muted">Belum ada log.</td></tr> : logs.map((l) => (
+              <tr key={l.id}><td className="text-xs text-ink-muted">{formatDateTime(l.created_at)}</td><td className="font-medium">{l.user_name || '-'}</td><td className="text-ink-muted">{l.module}</td><td>{l.action}</td><td><span className={`badge ${l.status === 'success' ? 'badge-done' : 'bg-red-50 text-red-700 ring-1 ring-red-200/60'}`}>{l.status === 'success' ? 'Berhasil' : 'Gagal'}</span></td></tr>
             ))}</tbody>
           </table>
         </div>
@@ -115,10 +121,10 @@ export default function SuperAdminUsersPage() {
 
       <Modal open={open} title={editing ? 'Edit Pengguna' : 'Tambah Pengguna'} onClose={() => setOpen(false)} footer={<><button className="btn btn-secondary" onClick={() => setOpen(false)} disabled={saving}>Batal</button><button className="btn btn-primary" onClick={save} disabled={saving}>{saving && <Spinner className="size-4"/>} Simpan</button></>}>
         <form className="space-y-4" onSubmit={save}>
-          <div><label className="form-label">Nama *</label><input name="name" className="input-field" value={form.name} onChange={onChange} />{errors.name && <p className="form-error">{errors.name}</p>}</div>
-          <div><label className="form-label">Email *</label><input name="email" type="email" className="input-field" value={form.email} onChange={onChange} />{errors.email && <p className="form-error">{errors.email}</p>}</div>
-          <div><label className="form-label">Role *</label><select name="role" className="input-field" value={form.role} onChange={onChange}><option value="admin">Admin/Petugas Klinik</option><option value="doctor">Dokter</option><option value="super_admin">Super Admin</option><option value="patient">Pasien</option></select>{errors.role && <p className="form-error">{errors.role}</p>}</div>
-          <div><label className="form-label">{editing ? 'Kata Sandi Baru (opsional)' : 'Kata Sandi *'}</label><input name="password" type="password" className="input-field" value={form.password} onChange={onChange} />{errors.password && <p className="form-error">{errors.password}</p>}</div>
+          <div><label className="form-label">Nama <span className="text-red-500">*</span></label><input name="name" className="input-field" value={form.name} onChange={onChange} />{errors.name && <p className="form-error">{errors.name}</p>}</div>
+          <div><label className="form-label">Email <span className="text-red-500">*</span></label><input name="email" type="email" className="input-field" value={form.email} onChange={onChange} />{errors.email && <p className="form-error">{errors.email}</p>}</div>
+          <div><label className="form-label">Role <span className="text-red-500">*</span></label><select name="role" className="input-field" value={form.role} onChange={onChange}><option value="admin">Admin/Petugas Klinik</option><option value="doctor">Dokter</option><option value="super_admin">Super Admin</option><option value="patient">Pasien</option></select>{errors.role && <p className="form-error">{errors.role}</p>}</div>
+          <div><label className="form-label">{editing ? 'Kata Sandi Baru (opsional)' : 'Kata Sandi *'}</label><input name="password" type="password" className="input-field" value={form.password} onChange={onChange} placeholder={editing ? "Kosongkan jika tidak diubah" : "Minimal 8 karakter"} />{errors.password && <p className="form-error">{errors.password}</p>}</div>
         </form>
       </Modal>
 

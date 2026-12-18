@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { api } from "../../api/client.js";
 import { useToast } from "../../context/ToastContext.jsx";
 import { PageHeader, LoadingBlock, Spinner, ConfirmDialog } from "../../components/ui.jsx";
@@ -74,10 +74,10 @@ export default function SuperAdminSettingsPage() {
 
   return (
     <div>
-      <PageHeader title="Konfigurasi Sistem" description="Atur pengaturan umum, antrean, notifikasi, dan tampilan aplikasi." action={<div className="flex gap-2"><button className="btn btn-secondary" onClick={() => setConfirmReset(true)}>Reset ke Default</button><button className="btn btn-primary" onClick={save} disabled={saving}>{saving && <Spinner className="size-4"/>} Simpan Perubahan</button></div>} />
+      <PageHeader kicker="Super Admin" title="Konfigurasi Sistem" description="Atur pengaturan umum, antrean, notifikasi, dan tampilan aplikasi." action={<div className="flex gap-2"><button className="btn btn-secondary" onClick={() => setConfirmReset(true)}>Reset ke Default</button><button className="btn btn-primary" onClick={save} disabled={saving}>{saving && <Spinner className="size-4"/>} Simpan Perubahan</button></div>} />
       <form className="space-y-6" onSubmit={save}>
         <div className="card"><div className="card-body">
-          <h2 className="text-base font-semibold">Pengaturan Umum</h2>
+          <h2 className="text-base font-semibold text-ink">Pengaturan Umum</h2>
           <p className="mt-1 text-sm text-ink-muted">Identitas utama aplikasi klinik.</p>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div><label className="form-label">Nama Klinik</label><input name="clinicName" className="input-field" value={form.clinicName} onChange={onChange} /></div>
@@ -88,7 +88,7 @@ export default function SuperAdminSettingsPage() {
         </div></div>
 
         <div className="card"><div className="card-body">
-          <h2 className="text-base font-semibold">Pengaturan Antrean</h2>
+          <h2 className="text-base font-semibold text-ink">Pengaturan Antrean</h2>
           <p className="mt-1 text-sm text-ink-muted">Kendalikan format nomor antrean dan estimasi layanan.</p>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div><label className="form-label">Awalan Nomor Antrean</label><input name="queuePrefix" className="input-field" value={form.queuePrefix} onChange={onChange} maxLength={5} /><p className="form-hint">Contoh: A menghasilkan A-001.</p></div>
@@ -97,18 +97,18 @@ export default function SuperAdminSettingsPage() {
         </div></div>
 
         <div className="card"><div className="card-body">
-          <h2 className="text-base font-semibold">Pengaturan Notifikasi</h2>
+          <h2 className="text-base font-semibold text-ink">Pengaturan Notifikasi</h2>
           <p className="mt-1 text-sm text-ink-muted">Konfigurasi saluran notifikasi klinik.</p>
           <div className="mt-5 space-y-4">
-            <label className="flex items-center gap-3 text-sm text-ink"><input type="checkbox" name="enableEmailNotif" checked={form.enableEmailNotif} onChange={onChange} className="size-4 rounded border-line text-brand-600" /> Aktifkan notifikasi Email</label>
-            <label className="flex items-center gap-3 text-sm text-ink"><input type="checkbox" name="enableWaNotif" checked={form.enableWaNotif} onChange={onChange} className="size-4 rounded border-line text-brand-600" /> Aktifkan notifikasi WhatsApp</label>
+            <label className="flex items-center gap-3 text-sm text-ink"><input type="checkbox" name="enableEmailNotif" checked={form.enableEmailNotif} onChange={onChange} className="size-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500/30" /> Aktifkan notifikasi Email</label>
+            <label className="flex items-center gap-3 text-sm text-ink"><input type="checkbox" name="enableWaNotif" checked={form.enableWaNotif} onChange={onChange} className="size-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500/30" /> Aktifkan notifikasi WhatsApp</label>
             <div><label className="form-label">Email Admin</label><input name="adminEmail" type="email" className="input-field" value={form.adminEmail} onChange={onChange} /></div>
             <div><label className="form-label">Template Notifikasi</label><textarea name="notificationTemplate" className="input-field min-h-24" value={form.notificationTemplate} onChange={onChange} /><p className="form-hint">Placeholder: {'{nama}'}, {'{nomor}'}, {'{dokter}'}, {'{tanggal}'}.</p></div>
           </div>
         </div></div>
 
         <div className="card"><div className="card-body">
-          <h2 className="text-base font-semibold">Pengaturan Tampilan</h2>
+          <h2 className="text-base font-semibold text-ink">Pengaturan Tampilan</h2>
           <p className="mt-1 text-sm text-ink-muted">Preferensi tampilan aplikasi.</p>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div><label className="form-label">Mode Tema</label><select name="themeMode" className="input-field" value={form.themeMode} onChange={onChange}><option value="light">Terang</option><option value="dark">Gelap</option></select></div>

@@ -12,6 +12,7 @@ import queuesRoutes from "./routes/queues.routes.js";
 import medicalRecordsRoutes from "./routes/medicalRecords.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
 import statsRoutes from "./routes/stats.routes.js";
+import publicRoutes from "./routes/public.routes.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 
 const app = express();
@@ -44,6 +45,7 @@ app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 
 // ---------- Routing ----------
 app.use("/api", healthRoutes);
+app.use("/api/public", publicRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/patients", patientsRoutes);
 app.use("/api/doctors", doctorsRoutes);

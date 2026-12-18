@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, dayName, formatTime } from "../../api/client.js";
 import { useToast } from "../../context/ToastContext.jsx";
@@ -68,39 +68,50 @@ export default function PatientBookingPage() {
 
   return (
     <div>
-      <PageHeader title="Pendaftaran Antrean" description="Pilih tanggal kunjungan dan jadwal dokter untuk mendapatkan nomor antrean." />
+      <PageHeader kicker="Portal Pasien" title="Pendaftaran Antrean" description="Pilih tanggal kunjungan dan jadwal dokter untuk mendapatkan nomor antrean." />
       <div className="grid gap-6 xl:grid-cols-[1.1fr_.9fr]">
         <div className="card">
           <div className="card-body">
             {loading ? <LoadingBlock /> : (
               <form onSubmit={submit} className="space-y-5">
-                <div>
-                  <label className="form-label" htmlFor="visitDate">Tanggal Kunjungan <span className="text-red-500">*</span></label>
-                  <input id="visitDate" name="visitDate" type="date" min={today} className="input-field" value={form.visitDate} onChange={onChange} />
-                  {errors.visitDate && <p className="form-error">{errors.visitDate}</p>}
-                  {form.visitDate && <p className="form-hint">Hari: {dayName(selectedDow)}</p>}
-                </div>
-                <div>
-                  <label className="form-label" htmlFor="scheduleId">Jadwal Dokter <span className="text-red-500">*</span></label>
-                  <select id="scheduleId" name="scheduleId" className="input-field" value={form.scheduleId} onChange={onChange}>
-                    <option value="">Pilih jadwal tersedia</option>
-                    {availableSchedules.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.doctor_name} - {s.specialty || "Umum"} ({formatTime(s.start_time)}-{formatTime(s.end_time)})
-                      </option>
-                    ))}
-                  </select>
-                  {errors.scheduleId && <p className="form-error">{errors.scheduleId}</p>}
-                  {form.visitDate && availableSchedules.length === 0 && (
-                    <p className="form-hint text-amber-700">Tidak ada jadwal tersedia untuk hari {dayName(selectedDow)}. Pilih tanggal lain.</p>
-                  )}
+                <div className="soft-panel">
+                  <p className="text-sm font-medium text-ink">Langkah 1 — Pilih tanggal</p>
+                  <p className="mt-1 text-xs text-ink-muted">Tanggal menentukan jadwal dokter yang tersedia.</p>
+                  <div className="mt-4">
+                    <label className="form-label" htmlFor="visitDate">Tanggal Kunjungan <span className="text-red-500">*</span></label>
+                    <input id="visitDate" name="visitDate" type="date" min={today} className="input-field sm:max-w-xs" value={form.visitDate} onChange={onChange} />
+                    {errors.visitDate && <p className="form-error">{errors.visitDate}</p>}
+                    {form.visitDate && <p className="form-hint">Hari: <span className="font-medium text-ink">{dayName(selectedDow)}</span></p>}
+                  </div>
                 </div>
 
-                <div className="rounded-field bg-surface p-4 text-sm text-ink-muted">
-                  Nomor antrean akan dibuat otomatis oleh sistem setelah pendaftaran berhasil.
+                <div>
+                  <p className="text-sm font-medium text-ink">Langkah 2 — Pilih jadwal dokter</p>
+                  <p className="mt-1 text-xs text-ink-muted">Hanya jadwal yang tersedia pada hari terpilih yang ditampilkan.</p>
+                  <div className="mt-4">
+                    <label className="form-label" htmlFor="scheduleId">Jadwal Dokter <span className="text-red-500">*</span></label>
+                    <select id="scheduleId" name="scheduleId" className="input-field" value={form.scheduleId} onChange={onChange}>
+                      <option value="">Pilih jadwal tersedia</option>
+                      {availableSchedules.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.doctor_name} - {s.specialty || "Umum"} ({formatTime(s.start_time)}-{formatTime(s.end_time)})
+                        </option>
+                      ))}
+                    </select>
+                    {errors.scheduleId && <p className="form-error">{errors.scheduleId}</p>}
+                    {form.visitDate && availableSchedules.length === 0 && (
+                      <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800 ring-1 ring-amber-200/60">
+                        Tidak ada jadwal tersedia untuk hari {dayName(selectedDow)}. Silakan pilih tanggal lain.
+                      </p>
+                    )}
+                  </div>
                 </div>
 
-                <div className="flex justify-end gap-3">
+                <div className="rounded-2xl bg-brand-50/70 p-4 text-sm text-brand-800 ring-1 ring-brand-100">
+                  <span className="font-medium">Info:</span> Nomor antrean akan dibuat otomatis oleh sistem setelah pendaftaran berhasil.
+                </div>
+
+                <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
                   <button type="button" className="btn btn-secondary" onClick={() => navigate("/pasien")}>Batal</button>
                   <button type="submit" className="btn btn-primary" disabled={submitting}>
                     {submitting && <Spinner className="size-4" />} {submitting ? "Mendaftarkan..." : "Ambil Nomor Antrean"}
@@ -111,17 +122,30 @@ export default function PatientBookingPage() {
           </div>
         </div>
 
-        <div className="card">
+        <div className="card h-fit">
           <div className="card-body">
-            <h2 className="text-base font-semibold">Ringkasan Pilihan</h2>
+            <h2 className="text-base font-semibold text-ink">Ringkasan Pilihan</h2>
             <p className="mt-1 text-sm text-ink-muted">Pastikan jadwal sudah sesuai sebelum konfirmasi.</p>
-            <div className="mt-5 space-y-3 text-sm">
-              <div className="flex justify-between gap-4 border-b border-line pb-3"><span className="text-ink-muted">Tanggal</span><span className="font-medium text-ink">{form.visitDate || "-"}</span></div>
-              <div className="flex justify-between gap-4 border-b border-line pb-3"><span className="text-ink-muted">Dokter</span><span className="font-medium text-ink">{selectedSchedule?.doctor_name || "-"}</span></div>
-              <div className="flex justify-between gap-4 border-b border-line pb-3"><span className="text-ink-muted">Spesialisasi</span><span className="font-medium text-ink">{selectedSchedule?.specialty || "-"}</span></div>
-              <div className="flex justify-between gap-4 border-b border-line pb-3"><span className="text-ink-muted">Jam Praktik</span><span className="font-medium text-ink">{selectedSchedule ? `${formatTime(selectedSchedule.start_time)} - ${formatTime(selectedSchedule.end_time)}` : "-"}</span></div>
-              <div className="flex justify-between gap-4"><span className="text-ink-muted">Ruang</span><span className="font-medium text-ink">{selectedSchedule?.room_name || "-"}</span></div>
+            <div className="mt-5 space-y-0 text-sm">
+              {[
+                ["Tanggal", form.visitDate || "-"],
+                ["Hari", form.visitDate ? dayName(selectedDow) : "-"],
+                ["Dokter", selectedSchedule?.doctor_name || "-"],
+                ["Spesialisasi", selectedSchedule?.specialty || "-"],
+                ["Jam Praktik", selectedSchedule ? `${formatTime(selectedSchedule.start_time)} - ${formatTime(selectedSchedule.end_time)}` : "-"],
+                ["Ruang", selectedSchedule?.room_name || "-"],
+              ].map(([k, v], i, arr) => (
+                <div key={k} className={`flex justify-between gap-4 py-3 ${i < arr.length - 1 ? "border-b border-line" : ""}`}>
+                  <span className="text-ink-muted">{k}</span>
+                  <span className="font-medium text-ink text-right">{v}</span>
+                </div>
+              ))}
             </div>
+            {selectedSchedule && (
+              <div className="mt-5 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800 ring-1 ring-emerald-200/60">
+                Jadwal siap didaftarkan.
+              </div>
+            )}
           </div>
         </div>
       </div>

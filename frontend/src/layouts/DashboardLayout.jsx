@@ -1,8 +1,9 @@
-import { NavLink, Outlet, Link, useNavigate } from "react-router-dom";
+import { NavLink, Outlet, Link, useNavigate, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import { roleLabel } from "../api/client.js";
+import { BrandMark } from "../components/ui.jsx";
 
 const navByRole = {
   patient: [
@@ -30,7 +31,7 @@ const navByRole = {
 };
 
 function Icon({ name }) {
-  const common = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" };
+  const common = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true };
   switch (name) {
     case "home": return <svg {...common}><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>;
     case "calendar": return <svg {...common}><path d="M8 2v4M16 2v4M3 9h18"/><rect x="3" y="4" width="18" height="18" rx="2"/></svg>;
@@ -48,10 +49,12 @@ export default function DashboardLayout() {
   const { user, logout } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const navItems = navByRole[user?.role] || [];
+  const activeItem = navItems.find((item) => item.end ? location.pathname === item.to : location.pathname.startsWith(item.to));
 
-  useEffect(() => { setMobileOpen(false); }, [navigate]);
+  useEffect(() => { setMobileOpen(false); }, [location.pathname]);
 
   const handleLogout = async () => {
     await logout();
@@ -60,15 +63,21 @@ export default function DashboardLayout() {
   };
 
   const SidebarContent = () => (
-    <>
-      <div className="flex items-center gap-3 px-4 py-5">
-        <span className="grid size-10 place-items-center rounded-btn bg-brand-600 text-sm font-bold text-white">QQ</span>
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-ink">QQ Clinic</p>
-          <p className="truncate text-xs text-ink-muted">{roleLabel(user?.role)}</p>
+    <div className="flex h-full flex-col">
+      <div className="px-5 py-5">
+        <div className="flex items-center gap-3">
+          <BrandMark className="size-11 shrink-0" />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-ink tracking-tight">QQ Clinic</p>
+            <p className="truncate text-xs text-ink-muted">Panel {roleLabel(user?.role)}</p>
+          </div>
         </div>
       </div>
-      <nav className="flex-1 space-y-1 px-3 py-2" aria-label="Menu dashboard">
+
+      <div className="px-4 pb-2">
+        <p className="px-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">Menu</p>
+      </div>
+      <nav className="flex-1 space-y-1 px-3 py-1" aria-label="Menu dashboard">
         {navItems.map((item) => (
           <NavLink key={item.to} to={item.to} end={item.end}
             className={({ isActive }) => `nav-link ${isActive ? "nav-link-active" : ""}`}
@@ -78,52 +87,66 @@ export default function DashboardLayout() {
           </NavLink>
         ))}
       </nav>
+
       <div className="border-t border-line p-4">
-        <div className="mb-3 flex items-center gap-3">
-          <div className="grid size-9 place-items-center rounded-full bg-brand-100 text-sm font-semibold text-brand-700">
-            {(user?.name || "U").slice(0,1).toUpperCase()}
+        <div className="mb-3 flex items-center gap-3 rounded-2xl bg-slate-50 p-3 ring-1 ring-line">
+          <div className="grid size-10 place-items-center rounded-full bg-brand-100 text-sm font-semibold text-brand-700 ring-2 ring-white">
+            {(user?.name || "U").slice(0, 1).toUpperCase()}
           </div>
           <div className="min-w-0">
             <p className="truncate text-sm font-medium text-ink">{user?.name}</p>
-            <p className="truncate text-xs text-ink-muted">{user?.email}</p>
+            <p className="truncate text-xs text-ink-muted">{roleLabel(user?.role)}</p>
           </div>
         </div>
-        <button onClick={handleLogout} className="btn btn-secondary w-full justify-center">Keluar</button>
+        <button onClick={handleLogout} className="btn btn-secondary w-full justify-center">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+          Keluar
+        </button>
       </div>
-    </>
+    </div>
   );
 
   return (
     <div className="min-h-dvh bg-surface text-ink">
-      <div className="mx-auto flex max-w-[1600px]">
-        <aside className="sticky top-0 hidden h-dvh w-72 shrink-0 border-r border-line bg-white lg:flex lg:flex-col">
+      <div className="mx-auto flex max-w-[1680px]">
+        <aside className="sticky top-0 hidden h-dvh w-[280px] shrink-0 border-r border-line bg-white/95 backdrop-blur lg:flex lg:flex-col">
           <SidebarContent />
         </aside>
 
         {mobileOpen && (
           <div className="fixed inset-0 z-40 lg:hidden">
             <div className="absolute inset-0 bg-slate-900/40" onClick={() => setMobileOpen(false)} />
-            <aside className="relative flex h-full w-80 max-w-[85vw] flex-col border-r border-line bg-white">
+            <aside className="relative flex h-full w-[300px] max-w-[86vw] flex-col border-r border-line bg-white shadow-xl">
               <SidebarContent />
             </aside>
           </div>
         )}
 
         <div className="min-w-0 flex-1">
-          <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-line bg-white/95 px-4 py-3 backdrop-blur sm:px-6">
-            <div className="flex items-center gap-3">
-              <button className="inline-flex rounded-field border border-line p-2 text-ink-muted hover:bg-slate-50 lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Buka menu">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-line/80 bg-white/85 px-4 py-3 backdrop-blur-md sm:px-6 lg:px-8">
+            <div className="flex items-center gap-3 min-w-0">
+              <button className="inline-flex rounded-xl border border-line bg-white p-2.5 text-ink-muted hover:bg-slate-50 hover:text-ink lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Buka menu">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round"/></svg>
               </button>
-              <div>
-                <p className="text-sm font-semibold text-ink">{roleLabel(user?.role)}</p>
-                <p className="text-xs text-ink-muted">QQ Clinic</p>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-ink">{activeItem?.label || "Dashboard"}</p>
+                <p className="truncate text-xs text-ink-muted">{roleLabel(user?.role)} • QQ Clinic</p>
               </div>
             </div>
-            <Link to="/" className="text-sm text-brand-700 hover:underline">Ke Beranda</Link>
+            <div className="flex items-center gap-2 sm:gap-3">
+              <Link to="/" className="hidden sm:inline-flex btn btn-ghost btn-sm">Ke Beranda</Link>
+              <div className="hidden sm:flex items-center gap-2 rounded-full border border-line bg-white pl-1.5 pr-3 py-1.5">
+                <div className="grid size-7 place-items-center rounded-full bg-brand-100 text-xs font-semibold text-brand-700">
+                  {(user?.name || "U").slice(0, 1).toUpperCase()}
+                </div>
+                <span className="max-w-[140px] truncate text-xs font-medium text-ink">{user?.name}</span>
+              </div>
+            </div>
           </header>
           <main className="p-4 sm:p-6 lg:p-8">
-            <Outlet />
+            <div className="mx-auto max-w-7xl">
+              <Outlet />
+            </div>
           </main>
         </div>
       </div>
