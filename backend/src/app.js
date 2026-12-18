@@ -21,12 +21,27 @@ const app = express();
 app.disable("x-powered-by");
 app.use(helmet());
 
+const allowedOrigins = new Set([
+  "https://qqclinic-website.vercel.app",
+  "http://localhost:5173",
+  ...(env.corsOrigins || []).map((o) => o.trim().replace(/\/$/, "")),
+]);
+
 // Pembatasan origin: hanya domain Frontend QQ Clinic yang sah.
 app.use(
   cors({
     origin(origin, callback) {
       // Permintaan tanpa Origin (curl, health check internal) tetap diizinkan.
-      if (!origin || env.corsOrigins.includes(origin)) {
+      if (!origin) {
+        callback(null, true);
+        return;
+      }
+
+      const normalizedOrigin = origin.trim().replace(/\/$/, "");
+      if (
+        allowedOrigins.has(normalizedOrigin) ||
+        normalizedOrigin.endsWith(".vercel.app")
+      ) {
         callback(null, true);
         return;
       }
