@@ -1,12 +1,25 @@
-# QQ Clinic ? Aplikasi Antrean & Manajemen Klinik
+<p align="center">
+  <img src="frontend/public/logo.jpeg" alt="Logo QQ Clinic" width="180" />
+</p>
+# QQ Clinic - Aplikasi Antrean & Manajemen Klinik
 
 Aplikasi web untuk digitalisasi pendaftaran antrean, manajemen jadwal dokter, pemeriksaan/rekam medis, dan administrasi klinik QQ Clinic. Proyek ini mengacu pada dokumen **Perancangan Sistem Informasi Antrean [QQ Clinic]** sebagai *single source of truth*.
+
+## Fitur Utama
+- **Antrean Online:** Ambil nomor antrean otomatis (A-001), pantau status real-time
+- **Manajemen Pasien & Dokter:** CRUD pasien, dokter, dan jadwal dokter
+- **Rekam Medis:** Form pemeriksaan dokter (vital, keluhan, diagnosis ICD-10, resep)
+- **Dashboard 4 Role:** Pasien, Admin/Petugas, Dokter, Super Admin
+- **Keamanan:** JWT + bcrypt + RBAC + Audit Log
 
 ## Stack (Bab VI Subbab 6.2)
 - **Frontend:** React + Vite + Tailwind CSS (SPA, responsive)
 - **Backend:** Node.js + Express.js (REST API, JWT + RBAC)
 - **Database:** PostgreSQL (Supabase)
 - **Auth/Security:** JWT, bcrypt, role-based access control, audit log
+
+## Tampilan Web
+![Landing Page](frontend/public/Screenshot-home.png)
 
 ## Struktur Proyek
 ```text
