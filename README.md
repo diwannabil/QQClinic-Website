@@ -56,11 +56,11 @@ NODE_ENV=development
 PORT=5000
 CORS_ORIGIN=http://localhost:5173
 
-SUPABASE_URL=https://poylwznvamntcnxraepi.supabase.co
-SUPABASE_PUBLISHABLE_KEY=sb_publishable_EyYv__iuTakLvHgsJRVTmg_CdI7tQcY
+SUPABASE_URL=https://CONTOH.supabase.co
+SUPABASE_PUBLISHABLE_KEY=isi-dengan-key-kamu
 
 # GANTI password dengan password database Supabase project kamu
-DATABASE_URL=postgresql://postgres.poylwznvamntcnxraepi:[PASSWORD_DB_SUPABASE]@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres
+DATABASE_URL=postgresql://postgres.[REF]:[PASSWORD]@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres
 
 JWT_SECRET=ganti-dengan-secret-acak-yang-kuat
 JWT_EXPIRES_IN=1d
